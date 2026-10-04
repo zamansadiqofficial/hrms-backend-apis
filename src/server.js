@@ -30,6 +30,10 @@ const supportTicketsRoutes = require('./routes/supportTickets.routes');
 const auditLogsRoutes = require('./routes/auditLogs.routes');
 const platformAnalyticsRoutes = require('./routes/platformAnalytics.routes');
 
+const remoteWorkRoutes = require('./routes/remoteWork.routes');
+const overtimeRoutes = require('./routes/overtime.routes');
+
+
 
 
 
@@ -68,6 +72,8 @@ app.use('/api/platform/feature-flags', featureFlagsRoutes);
 app.use('/api/support-tickets', supportTicketsRoutes);
 app.use('/api/audit-logs', auditLogsRoutes);
 app.use('/api/platform/analytics', platformAnalyticsRoutes);
+app.use('/api/remote-work', remoteWorkRoutes);
+app.use('/api/overtime', overtimeRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err);

@@ -4,6 +4,8 @@ const { requireAuth } = require('../middleware/auth.middleware');
 const { enforceTenantScope } = require('../middleware/tenant.middleware');
 const { resolveEmployeeContext } = require('../middleware/employeeContext.middleware');
 const { listConversations, createConversation, listMessages, sendMessage } = require('../controllers/chat.controller');
+const { requirePermission } = require('../middleware/auth.middleware'); // add to existing import
+
 
 router.use(requireAuth, enforceTenantScope, resolveEmployeeContext);
 
@@ -11,5 +13,8 @@ router.get('/conversations', listConversations);
 router.post('/conversations', createConversation);
 router.get('/conversations/:conversationId/messages', listMessages);
 router.post('/conversations/:conversationId/messages', sendMessage);
+router.get('/conversations/:conversationId/participants', listParticipants);
+router.post('/conversations/:conversationId/participants', requirePermission('workspace.manage'), addParticipant);
+router.delete('/conversations/:conversationId/participants/:employeeId', requirePermission('workspace.manage'), removeParticipant);
 
 module.exports = router;

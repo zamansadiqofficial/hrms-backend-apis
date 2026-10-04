@@ -117,6 +117,61 @@ async function listMessages(req, res) {
   }
 }
 
+async function addParticipant(req, res) {
+  const { conversationId } = req.params;
+  const { employeeId } = req.body;
+  if (!employeeId) return res.status(400).json({ error: 'employeeId is required' });
+
+  try {
+    await queryAsTenant(
+      req.tenantContext,
+      `insert into conversation_participants (conversation_id, employee_id)
+       values ($1, $2) on conflict do nothing`,
+      [conversationId, employeeId]
+    );
+    res.status(201).json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to add participant' });
+  }
+}
+
+async function removeParticipant(req, res) {
+  const { conversationId, employeeId } = req.params;
+  try {
+    const result = await queryAsTenant(
+      req.tenantContext,
+      `delete from conversation_participants where conversation_id = $1 and employee_id = $2 returning employee_id`,
+      [conversationId, employeeId]
+    );
+    if (result.rows.length === 0) return res.status(404).json({ error: 'Participant not found in this conversation' });
+    res.status(204).send();
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to remove participant' });
+  }
+}
+
+async function listParticipants(req, res) {
+  const { conversationId } = req.params;
+  try {
+    const result = await queryAsTenant(
+      req.tenantContext,
+      `select e.id, u.full_name, u.avatar_url
+       from conversation_participants cp
+       join employees e on e.id = cp.employee_id
+       join users u on u.id = e.user_id
+       where cp.conversation_id = $1
+       order by u.full_name`,
+      [conversationId]
+    );
+    res.json({ participants: result.rows });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch participants' });
+  }
+}
+
 async function sendMessage(req, res) {
   const { conversationId } = req.params;
   const { body } = req.body;
@@ -159,4 +214,7 @@ async function sendMessage(req, res) {
   }
 }
 
-module.exports = { listConversations, createConversation, listMessages, sendMessage };
+module.exports = {
+  listConversations, createConversation, listMessages, sendMessage,
+  addParticipant, removeParticipant, listParticipants,
+};

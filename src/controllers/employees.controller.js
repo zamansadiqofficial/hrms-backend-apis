@@ -154,15 +154,17 @@ async function createEmployee(req, res) {
     const { rows: employeeRows } = await client.query(
       `insert into employees
          (company_id, user_id, employee_code, designation, department_id, branch_id,
-          date_of_joining, phone, address, gender, education, tech_skills, experience_years)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+         date_of_joining, phone, address, gender, education, tech_skills, experience_years,
+         scheduled_clock_in, scheduled_clock_out)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
        returning id, employee_code, designation, department_id, branch_id,
-                 date_of_joining, phone, address, gender, education, tech_skills, experience_years`,
+              date_of_joining, phone, address, gender, education, tech_skills, experience_years,
+              scheduled_clock_in, scheduled_clock_out`,
       [
         req.tenantContext.companyId, createdUser.id, employeeCode, designation || null,
         departmentId || null, branchId || null, dateOfJoining || null, phone || null,
         address || null, genderValue, JSON.stringify(education || []), JSON.stringify(techSkills || []),
-        experienceYears || null,
+        experienceYears || null, scheduledClockIn || null, scheduledClockOut || null,
       ]
     );
 
@@ -315,7 +317,7 @@ async function updateEmployee(req, res) {
     if (branchId !== undefined) addEmployeeValue('branch_id', branchId || null);
     if (dateOfJoining !== undefined) addEmployeeValue('date_of_joining', dateOfJoining || null);
     if (scheduledClockIn !== undefined) addEmployeeValue('scheduled_clock_in', scheduledClockIn || null);
-if (scheduledClockOut !== undefined) addEmployeeValue('scheduled_clock_out', scheduledClockOut || null);
+    if (scheduledClockOut !== undefined) addEmployeeValue('scheduled_clock_out', scheduledClockOut || null);
     if (employeeAssignments.length) {
       employeeValues.push(id);
       await client.query(
