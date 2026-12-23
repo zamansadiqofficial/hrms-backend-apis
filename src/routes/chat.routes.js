@@ -4,7 +4,7 @@ const router = express.Router();
 
 const {
   requireAuth,
-  requirePermission
+  requirePermission,
 } = require('../middleware/auth.middleware');
 
 const { enforceTenantScope } = require('../middleware/tenant.middleware');
@@ -17,7 +17,7 @@ const {
   sendMessage,
   listParticipants,
   addParticipant,
-  removeParticipant
+  removeParticipant,
 } = require('../controllers/chat.controller');
 
 router.use(
@@ -29,21 +29,10 @@ router.use(
 router.get('/conversations', listConversations);
 router.post('/conversations', createConversation);
 
-router.get(
-  '/conversations/:conversationId/messages',
-  listMessages
-);
+router.get('/conversations/:conversationId/messages', listMessages);
+router.post('/conversations/:conversationId/messages', sendMessage);
 
-router.post(
-  '/conversations/:conversationId/messages',
-  sendMessage
-);
-
-router.get(
-  '/conversations/:conversationId/participants',
-  listParticipants
-);
-
+router.get('/conversations/:conversationId/participants', listParticipants);
 router.post(
   '/conversations/:conversationId/participants',
   requirePermission('workspace.manage'),
