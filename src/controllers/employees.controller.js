@@ -3,6 +3,8 @@ const { createClient } = require('@supabase/supabase-js');
 const { queryAsTenant, pool } = require('../config/db');
 const { notify } = require('../utils/notify');
 const { logActivity } = require('../utils/logActivity'); // add to top imports
+const ASSIGNABLE_ROLES = ['employee', 'senior_employee', 'branch_manager', 'hr_manager'];
+const ADMIN_ONLY_ROLES = ['branch_manager', 'hr_manager']; // only a company_admin can grant these
 
 
 const supabaseAdmin = createClient(
@@ -80,10 +82,10 @@ async function createEmployee(req, res) {
   }
 
   const allowedRoles = ['employee', 'hr_manager'];
-  const targetRole = allowedRoles.includes(roleName) ? roleName : 'employee';
-  if (targetRole === 'hr_manager' && req.auth.role !== 'company_admin') {
-    return res.status(403).json({ error: 'Only a company admin can create an HR manager' });
-  }
+  const targetRole = ASSIGNABLE_ROLES.includes(roleName) ? roleName : 'employee';
+if (ADMIN_ONLY_ROLES.includes(targetRole) && req.auth.role !== 'company_admin') {
+  return res.status(403).json({ error: 'Only a company admin can assign this role' });
+}
 
   const genderValue = ALLOWED_GENDERS.includes(gender) ? gender : null;
   const tempPassword = generateTempPassword();
@@ -240,12 +242,12 @@ async function updateEmployee(req, res) {
   }
 
   const allowedRoles = ['employee', 'hr_manager'];
-  if (roleName !== undefined && !allowedRoles.includes(roleName)) {
-    return res.status(400).json({ error: 'roleName must be employee or hr_manager' });
-  }
-  if (roleName === 'hr_manager' && req.auth.role !== 'company_admin') {
-    return res.status(403).json({ error: 'Only a company admin can assign an HR manager role' });
-  }
+  if (roleName !== undefined && !ASSIGNABLE_ROLES.includes(roleName)) {
+  return res.status(400).json({ error: `roleName must be one of: ${ASSIGNABLE_ROLES.join(', ')}` });
+}
+if (roleName !== undefined && ADMIN_ONLY_ROLES.includes(roleName) && req.auth.role !== 'company_admin') {
+  return res.status(403).json({ error: 'Only a company admin can assign this role' });
+}
   if (accountStatus !== undefined && !['active', 'inactive'].includes(accountStatus)) {
     return res.status(400).json({ error: 'accountStatus must be active or inactive' });
   }
